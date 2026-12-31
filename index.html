@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ainura-ға гүл шоғы</title>
+<meta name="claude:search" content="Сөздерден құралатын жарқыраған гүл шоғы: қараңғы фонда қызғылт, күлгін және сүт түсті гүлдер біртіндеп өседі, лента мен Ainura деген белгісі бар. Экранды басса, қайта сызылады.">
+<style>
+:root{color-scheme:dark;box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0c0410}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation}
+p{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);margin:0;padding:0 16px;text-align:center;color:#ffe3ee;font:italic 20px Georgia,serif;opacity:0;transition:opacity 1.5s;pointer-events:none}
+p.on{opacity:1}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Сөздерден жасалған гүл шоғы"></canvas>
+<p id="t">Бұл гүлдер саған, Ainura</p>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d'),t=document.getElementById('t'),R=Math.random,TAU=Math.PI*2;
+const words=['Ainura','сен','гүл','жылу','күлкің','бақыт','нұр','ерекше','♥','саған','арман','көктем'];
+let ops=[],i=0,run=0;
+const word=(x,y,a,col,s=7,al=.85)=>ops.push({x,y,a,col,s,al,w:words[R()*words.length|0]});
+function line(x1,y1,cx,cy,x2,y2,col,n,j=2){
+  for(let k=0;k<n;k++){const u=k/n,v=1-u,x=v*v*x1+2*v*u*cx+u*u*x2,y=v*v*y1+2*v*u*cy+u*u*y2;
+    word(x+(R()-.5)*j,y+(R()-.5)*j,Math.atan2(2*v*(cy-y1)+2*u*(y2-cy),2*v*(cx-x1)+2*u*(x2-cx)),col,6,.7);}
+}
+const halo=(x,y,r,col)=>ops.push({halo:1,x,y,r,col});
+/* раушан: ширатылған доғалар */
+function rose(x,y,r,col){halo(x,y,r,col);
+  for(let k=0;k<170;k++){const q=Math.sqrt(k/170),a=k*2.4;
+    word(x+Math.cos(a)*q*r,y+Math.sin(a)*q*r*.85,a+1.57,k<40?'#ffe0ee':col,6+q*3);}
+}
+/* шашақ гүл: ортадан тараған сәулелер */
+function aster(x,y,r,col){halo(x,y,r,col);
+  for(let k=0;k<190;k++){const a=R()*TAU,q=.15+R()*.85;
+    word(x+Math.cos(a)*q*r,y+Math.sin(a)*q*r,a,q<.35?'#fff6dc':col,6);}
+}
+/* алты күлтелі лалагүл */
+function lily(x,y,r,col){halo(x,y,r,col);
+  for(let p=0;p<6;p++){const a=p*TAU/6+.3,ex=x+Math.cos(a)*r,ey=y+Math.sin(a)*r;
+    for(const s of[-.45,0,.45])line(x,y,x+Math.cos(a+s)*r*.7,y+Math.sin(a+s)*r*.7,ex,ey,col,s?22:12,1);}
+  for(let k=0;k<25;k++)word(x+(R()-.5)*14,y+(R()-.5)*14,R()*TAU,'#ffe9a8',7,1);
+}
+function build(){
+  ops=[];
+  for(const [x,y] of [[90,200],[150,120],[255,115],[320,210],[200,190]])line(200,440,200,330,x,y,'#8fe0b4',45,4);
+  for(const [x,y,dx] of [[80,290,-1],[320,295,1],[130,90,-1],[285,85,1]])for(const s of[-1,1])
+    line(200+dx*40,300,x+s*30,y+s*18,x+dx*22,y-25,'#6fc99c',34);
+  for(let k=0;k<13;k++){const x=70+k*21.6;line(x,255+Math.abs(k-6)*5,200+(x-200)*.35,370,200+(k-6)*1.5,440,'#e9d8ff',34);}
+  for(let k=0;k<9;k++)line(200+(k-4)*2,445,200+(k-4)*7,500,200+(k-4)*15,565-R()*20,'#eee4ff',28);
+  lily(105,150,58,'#f3e6ff');aster(300,150,55,'#b98cff');aster(200,95,55,'#ffd98f');
+  rose(140,225,56,'#ff3f92');rose(265,220,58,'#ff5aa8');lily(325,265,42,'#d9b8ff');
+  aster(78,255,40,'#a97bff');rose(205,165,52,'#ff2f7d');aster(200,285,42,'#fff0d0');
+  for(const s of[-1,1]){for(const k of[1,.82,.64]){
+      line(200,440,200+s*75*k,440-60*k,200+s*105*k,440,'#ffc4dc',34);
+      line(200+s*105*k,440,200+s*75*k,440+42*k,200,440,'#ffc4dc',34);}
+    line(200,445,200+s*20,490,200+s*55,530,'#ffc4dc',30);}
+}
+function tag(){
+  g.save();g.globalCompositeOperation='source-over';g.strokeStyle='#ffe3ee';g.lineWidth=1.5;g.globalAlpha=1;
+  g.beginPath();g.moveTo(205,445);g.quadraticCurveTo(255,455,275,490);g.stroke();
+  g.translate(275,490);g.rotate(.25);g.fillStyle='#2a0c24';g.beginPath();g.rect(-8,-6,92,42);g.fill();g.stroke();
+  g.fillStyle='#ff8fbd';g.font='italic 20px Georgia,serif';g.textAlign='center';g.fillText('Ainura ♥',38,22);g.restore();
+}
+function start(){
+  const id=++run,d=Math.min(devicePixelRatio||1,2),W=innerWidth,H=innerHeight;
+  c.width=W*d;c.height=H*d;
+  const k=Math.min(W/400,(H-70)/530);
+  g.setTransform(d*k,0,0,d*k,d*(W-400*k)/2,d*((H-50-530*k)/2-35*k));
+  build();i=0;t.classList.remove('on');g.textAlign='center';
+  const per=matchMedia('(prefers-reduced-motion: reduce)').matches?ops.length:Math.ceil(ops.length/380);
+  (function step(){
+    if(id!==run)return;
+    for(let n=0;n<per&&i<ops.length;n++,i++){const o=ops[i];
+      g.globalCompositeOperation='lighter';
+      if(o.halo){const q=g.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r*1.4);q.addColorStop(0,o.col+'55');q.addColorStop(1,o.col+'00');
+        g.globalAlpha=1;g.fillStyle=q;g.fillRect(o.x-o.r*1.4,o.y-o.r*1.4,o.r*2.8,o.r*2.8);continue;}
+      g.save();g.translate(o.x,o.y);g.rotate(o.a);g.globalAlpha=o.al;g.fillStyle=o.col;g.font=o.s+'px Georgia,serif';g.fillText(o.w,0,0);g.restore();
+    }
+    if(i<ops.length)requestAnimationFrame(step);else{tag();t.classList.add('on');}
+  })();
+}
+let last=innerWidth,rt;
+addEventListener('resize',()=>{if(innerWidth!==last){last=innerWidth;clearTimeout(rt);rt=setTimeout(start,200);}});
+c.onclick=start;start();
+</script>
+</body>
+</html>
